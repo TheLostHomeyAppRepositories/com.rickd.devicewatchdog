@@ -358,5 +358,23 @@
     "scanning": "Scannen…",
     "loadFailed": "Laden mislukt",
     "alarm": "Alarm"
+  },
+  "connections": {
+    "label": "Verbinding:",
+    "zigbee": "Zigbee",
+    "zwave": "Z-Wave",
+    "matter": "Matter",
+    "title": "Bewaakte verbindingen",
+    "hint": "Geldt voor alle apparaten, ook voor apparaten die je later toevoegt. Afzonderlijke apparaten kun je op het tabblad Apparaten alsnog inschakelen. Apparaten die niet worden bewaakt, starten ook hun eigen Flows niet. Apparaten achter een eigen bridge (bijv. Philips Hue) tellen als „Overige”.",
+    "other": "Overige",
+    "otherLong": "Overige (wifi, cloud, Bluetooth, virtueel)",
+    "count": "(__count__)",
+    "filterAll": "Alle verbindingen",
+    "off": "Verbinding niet bewaakt (__name__)",
+    "exception": "Uitzondering",
+    "exceptionHint": "Afzonderlijk ingeschakeld, hoewel de verbinding „__name__” niet wordt bewaakt.",
+    "confirm": "__name__: __count__ apparaat/apparaten worden niet meer bewaakt.",
+    "confirmOwn": "__count__ daarvan met eigen instellingen: __devices__.",
+    "confirmKept": "De instellingen blijven bewaard."
   }
 }

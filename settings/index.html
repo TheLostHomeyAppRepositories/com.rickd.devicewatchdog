@@ -160,6 +160,10 @@
     .field-row.toggle-row label { margin-bottom: 0; }
     .field-stack .field-row { margin-bottom: 18px; }
     .field-stack .field-row:last-child { margin-bottom: 4px; }
+    .conn-row { padding: 8px 0; margin: 0; border-top: 1px solid var(--color-border); }
+    .conn-row label:first-child { flex: 1; }
+    .conn-count { font-weight: 400; font-size: 12px; color: var(--color-muted); white-space: nowrap; }
+    #conn-confirm { margin-top: 8px; }
     .hint { color: var(--color-muted); font-size: 12px; margin: 0 0 14px; line-height: 1.4; }
     .stale-rules-caption { color: var(--color-muted); font-size: 12px; margin: -8px 0 4px; }
     .stale-rules-list { color: var(--color-muted); font-size: 12px; line-height: 1.5; margin: 0 0 14px; padding-left: 20px; max-height: 160px; overflow-y: auto; }
@@ -167,6 +171,7 @@
     .badge.ok { background: #e8f5e9; color: var(--color-ok); }
     .badge.nok { background: #ffebee; color: var(--color-nok); }
     .badge.warn { background: #fff3e0; color: var(--color-warn); }
+    .badge.info { background: var(--color-info-bg); color: var(--color-info); }
     .btn {
       padding: 7px 14px;
       border-radius: 6px;
@@ -187,6 +192,9 @@
        the exact width (see .stat-grid below). */
     .devices-toolbar { margin-bottom: 12px; }
     .devices-toolbar .search-wrap { display: flex; margin-bottom: 8px; }
+    .devices-toolbar .search-row { display: flex; gap: 8px; margin-bottom: 8px; }
+    .devices-toolbar .search-row .search-wrap { flex: 1 1 0; min-width: 0; margin-bottom: 0; }
+    .devices-toolbar .search-row .select-input { flex: 1 1 0; padding-left: 7px; padding-right: 2px; text-overflow: ellipsis; }
     .devices-toolbar .search-input { width: 100%; min-width: 0; }
     .devices-toolbar .devices-actions { display: flex; gap: 8px; margin-bottom: 8px; }
     .devices-toolbar .devices-actions .btn { flex: none; }
@@ -346,7 +354,7 @@
     .cap-row.cap-fresh .cap-ts { color: var(--color-ok); font-weight: 600; }
     .cap-row.cap-stale .cap-ts { color: var(--color-nok); font-weight: 600; }
     .device-info { width: 100%; display: flex; flex-wrap: wrap; gap: 4px 22px; font-size: 12px; color: var(--color-muted); margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px dashed var(--color-border); }
-    .device-info b { color: #212121; font-weight: 600; }
+    .device-info b { color: var(--color-text); font-weight: 600; }
     /* Full-width so it sits on its own line below the "live status" bit, not inline with it. */
     .device-info .sn-warn { width: 100%; color: var(--color-warn); }
     .device-info .sn-warn b { color: var(--color-warn); }
@@ -438,9 +446,18 @@
   <!-- ============ TAB: GERÄTE ============ -->
   <div class="tab-panel active" id="tab-devices">
     <div class="devices-toolbar">
-      <div class="search-wrap">
-        <input type="text" class="search-input hy-nostyle" id="device-search" placeholder="Gerät suchen…" />
-        <button class="search-clear" id="btn-clear-search" title="Suche löschen" style="display:none;">✕</button>
+      <div class="search-row">
+        <div class="search-wrap">
+          <input type="text" class="search-input hy-nostyle" id="device-search" placeholder="Gerät suchen…" />
+          <button class="search-clear" id="btn-clear-search" title="Suche löschen" style="display:none;">✕</button>
+        </div>
+        <select class="select-input" id="device-connection">
+          <option value="all" id="opt-conn-all"></option>
+          <option value="zigbee" id="opt-conn-zigbee"></option>
+          <option value="zwave" id="opt-conn-zwave"></option>
+          <option value="matter" id="opt-conn-matter"></option>
+          <option value="other" id="opt-conn-other"></option>
+        </select>
       </div>
       <div class="devices-actions">
         <button class="btn primary" id="btn-run-scan">Jetzt scannen</button>
@@ -539,6 +556,34 @@
         <input type="number" id="cfg-startup-grace" min="0" step="1" />
       </div>
       <p class="hint" id="hint-startup-grace">Verzögert nur den allerersten automatischen Scan nach einem Neustart. 0 = sofort.</p>
+    </div>
+
+    <div class="card">
+      <h2 id="h2-connections"></h2>
+      <p class="hint" id="hint-connections"></p>
+      <div class="field-row toggle-row conn-row">
+        <label for="cfg-conn-zigbee"><span id="lbl-conn-zigbee"></span> <span class="conn-count" id="conn-count-zigbee"></span></label>
+        <label class="switch"><input type="checkbox" id="cfg-conn-zigbee" data-connection="zigbee" /><span class="slider"></span></label>
+      </div>
+      <div class="field-row toggle-row conn-row">
+        <label for="cfg-conn-zwave"><span id="lbl-conn-zwave"></span> <span class="conn-count" id="conn-count-zwave"></span></label>
+        <label class="switch"><input type="checkbox" id="cfg-conn-zwave" data-connection="zwave" /><span class="slider"></span></label>
+      </div>
+      <div class="field-row toggle-row conn-row">
+        <label for="cfg-conn-matter"><span id="lbl-conn-matter"></span> <span class="conn-count" id="conn-count-matter"></span></label>
+        <label class="switch"><input type="checkbox" id="cfg-conn-matter" data-connection="matter" /><span class="slider"></span></label>
+      </div>
+      <div class="field-row toggle-row conn-row">
+        <label for="cfg-conn-other"><span id="lbl-conn-other"></span> <span class="conn-count" id="conn-count-other"></span></label>
+        <label class="switch"><input type="checkbox" id="cfg-conn-other" data-connection="other" /><span class="slider"></span></label>
+      </div>
+      <div class="apply-to-app-confirm" id="conn-confirm" style="display:none;">
+        <p id="conn-confirm-text"></p>
+        <div class="apply-to-app-actions">
+          <button class="btn small primary" id="btn-conn-confirm"></button>
+          <button class="btn small link" id="btn-conn-cancel"></button>
+        </div>
+      </div>
     </div>
 
     <div class="card">
@@ -731,6 +776,10 @@
       var state = {
         config: {},
         rules: [],
+        // Connections switched off under "Monitored connections" (config.ignoredConnections) and the
+        // one that waits for a confirmation because it would silence devices (not saved until then).
+        ignoredConnections: [],
+        pendingConnection: null,
         devices: [],
         lastScan: null,
         log: [],
@@ -806,6 +855,13 @@
       // Alle dynamisch generierten Inhalte (Geraeteliste etc.) rufen
       // Homey.__() direkt in ihren Render-Funktionen auf.
       // ---------------------------------------------------------------
+      // Mirror of CONNECTIONS in lib/scanner.js (deviceConnection decides per device, server-side).
+      var CONNECTIONS = ['zigbee', 'zwave', 'matter', 'other'];
+
+      function connectionName(connection) {
+        return Homey.__('connections.' + connection);
+      }
+
       function applyStaticTranslations() {
         document.getElementById('app-title').textContent = Homey.__('app.title');
         document.getElementById('app-subtitle').textContent = Homey.__('app.subtitle');
@@ -867,6 +923,16 @@
         document.getElementById('lbl-interval-minutes').textContent = Homey.__('settingsTab.intervalMinutes');
         document.getElementById('lbl-startup-grace').textContent = Homey.__('settingsTab.startupGraceLabel');
         document.getElementById('hint-startup-grace').textContent = Homey.__('settingsTab.startupGraceHint');
+        document.getElementById('h2-connections').textContent = Homey.__('connections.title');
+        document.getElementById('hint-connections').textContent = Homey.__('connections.hint');
+        document.getElementById('opt-conn-all').textContent = Homey.__('connections.filterAll');
+        CONNECTIONS.forEach(function (c) {
+          document.getElementById('lbl-conn-' + c).textContent = c === 'other' ? Homey.__('connections.otherLong') : connectionName(c);
+          document.getElementById('opt-conn-' + c).textContent = connectionName(c);
+        });
+        document.getElementById('device-connection').setAttribute('aria-label', Homey.__('connections.filterAll'));
+        document.getElementById('btn-conn-confirm').textContent = Homey.__('advanced.bulkIgnoreConfirmBtn');
+        document.getElementById('btn-conn-cancel').textContent = Homey.__('advanced.bulkIgnoreCancelBtn');
         document.getElementById('h2-thresholds').textContent = Homey.__('settingsTab.thresholdsTitle');
         document.getElementById('lbl-not-reporting').textContent = Homey.__('settingsTab.notReportingLabel');
         document.getElementById('hint-not-reporting').textContent = Homey.__('settingsTab.notReportingHint');
@@ -1097,9 +1163,9 @@
 
       // ---------------------------------------------------------------
       // Einstellungen-Tab <-> state.config
-      // Es gibt bewusst keine globalen Ausschluss-Filter (Zone/App/Klasse) mehr -
-      // jedes Geraet wird gescannt. Ausschliessen laeuft nur noch explizit ueber den
-      // Pro-Geraet-Toggle bzw. die "Zone ignorieren"-Aktion im Geraete-Tab.
+      // Einziger globaler Filter ist "Ueberwachte Verbindungen" (standardmaessig alle an).
+      // Alles andere laeuft explizit ueber den Pro-Geraet-Toggle bzw. die
+      // "Zone ignorieren"-Aktion im Geraete-Tab.
       // ---------------------------------------------------------------
       function fillSettingsTab() {
         var c = state.config;
@@ -1134,6 +1200,43 @@
         applyColorTheme(c.colorTheme || 'auto');
       }
 
+      // Devices that would stop being monitored if this connection were switched off.
+      function devicesSilencedBy(connection) {
+        return state.devices.filter(function (d) {
+          var rule = getDeviceRule(d.id);
+          return d.connection === connection && !(rule && rule.monitorAlways) && !unmonitoredReason(d, rule);
+        });
+      }
+
+      function applyConnection(connection, monitored) {
+        state.ignoredConnections = CONNECTIONS.filter(function (c) {
+          return c === connection ? !monitored : isConnectionOff(c);
+        });
+        scheduleAutoSave(true);
+        renderDevices();
+      }
+
+      function renderConnections() {
+        CONNECTIONS.forEach(function (c) {
+          var count = state.devices.filter(function (d) { return d.connection === c; }).length;
+          document.getElementById('cfg-conn-' + c).checked = !isConnectionOff(c) && state.pendingConnection !== c;
+          document.getElementById('conn-count-' + c).textContent = Homey.__('connections.count', { count: count });
+        });
+
+        var pending = state.pendingConnection;
+        document.getElementById('conn-confirm').style.display = pending ? '' : 'none';
+        if (!pending) return;
+        var silenced = devicesSilencedBy(pending);
+        // Devices somebody set up with care are named, so none of them goes quiet unnoticed.
+        var own = silenced.filter(function (d) { return hasSpecialRules({ rule: getDeviceRule(d.id) }); });
+        var text = Homey.__('connections.confirm', { count: silenced.length, name: connectionName(pending) });
+        if (own.length) {
+          var names = own.slice(0, 5).map(function (d) { return d.name; }).join(', ') + (own.length > 5 ? ' +' + (own.length - 5) : '');
+          text += ' ' + Homey.__('connections.confirmOwn', { count: own.length, devices: names });
+        }
+        document.getElementById('conn-confirm-text').textContent = text + ' ' + Homey.__('connections.confirmKept');
+      }
+
       // The two "include device alarms" rows only make sense while "Watch alarms" is on.
       function applyAlarmWatchRows(enabled) {
         document.getElementById('row-timeline-alarm').style.display = enabled ? '' : 'none';
@@ -1166,6 +1269,7 @@
 
       function readSettingsTab() {
         return {
+          ignoredConnections: state.ignoredConnections.slice(),
           scanIntervalEnabled: document.getElementById('cfg-interval-enabled').checked,
           scanIntervalMinutes: Number(document.getElementById('cfg-interval-minutes').value) || 60,
           startupGraceMinutes: Number(document.getElementById('cfg-startup-grace').value) || 0,
@@ -1245,7 +1349,7 @@
           rule = {
             id: genId(), matchType: 'id', matchValue: id, label: name,
             notReportingHours: null, batteryThreshold: null,
-            excludeBattery: false, onlyCheckBattery: false, excludeAll: false,
+            excludeBattery: false, onlyCheckBattery: false, excludeAll: false, monitorAlways: false,
             excludeFromUnavailable: false, excludeFromNotReporting: false, alarmCapabilities: [], unavailableDelaySeconds: null, lowBatteryDelaySeconds: null,
             includeLastSeenForReporting: null, pausedUntil: null, batteryTypeOverride: null,
             autoTestOnStale: false, autoTestTriggerOnHeal: false, includeBatteryForReporting: true,
@@ -1264,7 +1368,7 @@
       function cleanupDeviceRule(id) {
         var rule = getDeviceRule(id);
         if (!rule) return;
-        var isEmpty = !rule.excludeAll && rule.notReportingHours == null && rule.batteryThreshold == null
+        var isEmpty = !rule.excludeAll && !rule.monitorAlways && rule.notReportingHours == null && rule.batteryThreshold == null
           && !rule.excludeBattery && !rule.onlyCheckBattery && !rule.excludeFromUnavailable && !rule.excludeFromNotReporting
           && !hasWatchedAlarms(rule)
           && rule.unavailableDelaySeconds == null && rule.lowBatteryDelaySeconds == null
@@ -1277,13 +1381,35 @@
         if (isEmpty) state.rules = state.rules.filter(function (r) { return r !== rule; });
       }
 
+      function isConnectionOff(connection) {
+        return state.ignoredConnections.indexOf(connection) !== -1;
+      }
+
+      // Mirror of unmonitoredReason in lib/scanner.js: the device's own setting beats its connection.
+      function unmonitoredReason(device, rule) {
+        if (rule && rule.excludeAll) return 'excludeAll';
+        if (rule && rule.monitorAlways) return null;
+        return isConnectionOff(device.connection) ? 'connection' : null;
+      }
+
+      // The on/off switch of one device. With its connection switched off, "on" is an exception and
+      // "off" just ends that exception - so the device follows its connection again later on.
+      function setDeviceMonitored(device, monitored) {
+        var rule = ensureDeviceRule(device.id, device.name);
+        var connectionOff = isConnectionOff(device.connection);
+        rule.monitorAlways = monitored && connectionOff;
+        rule.excludeAll = !monitored && !connectionOff;
+        return rule;
+      }
+
       // ---------------------------------------------------------------
       // Geräte-Tab: device tiles
       // ---------------------------------------------------------------
       function computeDeviceView(device) {
         var rule = getDeviceRule(device.id);
         var paused = isRulePaused(rule);
-        var monitored = !(rule && rule.excludeAll) && !paused;
+        var offReason = unmonitoredReason(device, rule);
+        var monitored = !offReason && !paused;
         var scanEntry = state.lastScan ? state.lastScan.all.find(function (d) { return d.id === device.id; }) : null;
         // lastScan.lowBattery is a plain array of device ids (app.js's
         // _runScanInternal deliberately slims the exposed/persisted lastScan down to
@@ -1311,7 +1437,9 @@
         return {
           device: device, rule: rule, monitored: monitored, scanEntry: scanEntry, isLowBattery: isLowBattery, unavailable: unavailable,
           notReporting: notReporting, activeAlarms: activeAlarms,
-          paused: paused, pauseDate: rule ? rule.pausedUntil : null,
+          paused: paused, pauseDate: rule ? rule.pausedUntil : null, offReason: offReason,
+          // Only monitored because of its own switch, although its connection is switched off.
+          isException: monitored && isConnectionOff(device.connection),
         };
       }
 
@@ -1377,6 +1505,7 @@
         // Button-only / trigger devices have no staleness check at all - saying "no data"
         // here reads like a fault; it's by design (the Details panel explains it).
         if (view.device.stalenessCheckable === false) return Homey.__('meta.noStalenessCheck');
+        if (view.offReason === 'connection') return Homey.__('connections.off', { name: connectionName(view.device.connection) });
         if (!view.scanEntry) return view.monitored ? Homey.__('meta.noScanResult') : Homey.__('meta.skipped');
         return Homey.__('meta.update', { date: view.scanEntry.lastUpdated ? new Date(view.scanEntry.lastUpdated).toLocaleString() : Homey.__('meta.noData') });
       }
@@ -1435,6 +1564,7 @@
         var bits = ['<span><b>' + Homey.__('info.id') + '</b> ' + escapeHtml(d.id) + '</span>'];
         var conn = connectionLabel(d.ownerUri, d.ownerAppName);
         if (conn) bits.push('<span><b>' + Homey.__('info.managedBy') + '</b> ' + escapeHtml(conn) + '</span>');
+        bits.push('<span><b>' + Homey.__('connections.label') + '</b> ' + escapeHtml(connectionName(d.connection)) + '</span>');
         if (d.driverId) bits.push('<span><b>' + Homey.__('info.driver') + '</b> ' + escapeHtml(d.driverId) + '</span>');
         var batteryTypeLabel = effectiveBatteryTypeLabel(d);
         if (batteryTypeLabel) bits.push('<span><b>' + Homey.__('info.batteryType') + '</b> ' + escapeHtml(batteryTypeLabel) + '</span>');
@@ -1535,6 +1665,11 @@
       // for installs with lots of virtual button / scene-helper devices from a single app
       // (community request). Only ever adds excludeAll (ignore-only) - re-enabling stays
       // per-device or per-zone, same asymmetry the request was framed with.
+      function isDeviceMonitoredById(id) {
+        var device = state.devices.find(function (x) { return x.id === id; });
+        return !!device && !unmonitoredReason(device, getDeviceRule(id));
+      }
+
       function bulkIgnoreGroups(view) {
         var d = view.device;
         var groups = [];
@@ -1555,10 +1690,7 @@
         // Only worth offering when it covers more than the one device in front of you and
         // at least one of them is actually still monitored (nothing to do otherwise).
         return groups.filter(function (g) {
-          return g.ids.length >= 2 && g.ids.some(function (id) {
-            var rule = getDeviceRule(id);
-            return !(rule && rule.excludeAll);
-          });
+          return g.ids.length >= 2 && g.ids.some(isDeviceMonitoredById);
         });
       }
 
@@ -1570,10 +1702,7 @@
         return '<div class="bulk-ignore">' + groups.map(function (g) {
           var key = d.id + ':' + g.mode;
           // The devices this would actually change - already-ignored ones aren't "affected".
-          var affectedIds = g.ids.filter(function (id) {
-            var rule = getDeviceRule(id);
-            return !(rule && rule.excludeAll);
-          });
+          var affectedIds = g.ids.filter(isDeviceMonitoredById);
 
           if (state.bulkIgnoreConfirm !== key) {
             var btnLabel = g.mode === 'app'
@@ -1642,10 +1771,8 @@
             ? (d.ownerUri && d.ownerUri === source.ownerUri)
             : (d.class && d.class === source.class);
           if (!matches || state.bulkIgnoreExcludedIds[d.id]) return;
-          var rule = getDeviceRule(d.id);
-          if (rule && rule.excludeAll) return;
-          rule = ensureDeviceRule(d.id, d.name);
-          rule.excludeAll = true;
+          if (unmonitoredReason(d, getDeviceRule(d.id))) return;
+          setDeviceMonitored(d, false);
           cleanupDeviceRule(d.id);
         });
 
@@ -2063,6 +2190,7 @@
           '<div class="device-meta">' + metaHtml(view) + batteryMetaHtml(view) + '</div>' +
           '</div>' +
           '<div class="device-actions">' +
+          (view.isException ? '<span class="badge info" title="' + escapeHtml(Homey.__('connections.exceptionHint', { name: connectionName(d.connection) })) + '">' + Homey.__('connections.exception') + '</span>' : '') +
           (view.filterPinned ? '<span class="badge warn" title="' + escapeHtml(Homey.__('badge.filterPinnedHint')) + '">' + Homey.__('badge.filterPinned') + '</span>' : '') +
           badgeHtml(view) +
           (d.testCapability ? '<button class="btn small link" data-action="test-device" data-id="' + d.id + '" title="' + escapeHtml(Homey.__('devices.testHint')) + '">' + Homey.__('devices.testButton') + '</button>' : '') +
@@ -2087,10 +2215,10 @@
           case 'offline': return view.notReporting;
           case 'lowBattery': return view.isLowBattery;
           case 'alarm': return !!(view.activeAlarms && view.activeAlarms.length);
-          // Deliberately excludeAll-only, not "!monitored" - a paused device is also
+          // Deliberately offReason, not "!monitored" - a paused device is also
           // "!monitored" but has its own separate "paused" tile/filter below, so the two
           // stay mutually exclusive and match what unmonitoredTotal actually counts.
-          case 'unmonitored': return !!(view.rule && view.rule.excludeAll);
+          case 'unmonitored': return !!view.offReason;
           case 'paused': return view.paused;
           case 'specialRules': return hasSpecialRules(view);
           default: return true;
@@ -2151,6 +2279,9 @@
         // collapse overrides only apply again once the search is cleared.
         var isOpen = isSearching ? true : (override === undefined ? issueCount > 0 : override);
         var issueBadge = issueCount ? '<span class="zone-issue">' + Homey.__('zone.issues', { count: issueCount }) + '</span>' : '';
+        // "Monitor zone" only undoes devices switched off by hand - no button where every device
+        // follows its connection, that is changed under "Monitored connections".
+        var hasBulk = bulkAction === 'ignore' || views.some(function (v) { return v.offReason !== 'connection'; });
         var bulkLabel = bulkAction === 'ignore' ? Homey.__('zone.ignore') : Homey.__('zone.monitor');
 
         return '' +
@@ -2159,7 +2290,7 @@
           '<span class="zone-name">' + escapeHtml(zoneLabel) + ' <span class="zone-count">(' + views.length + ')</span></span>' +
           issueBadge +
           '<span class="zone-spacer"></span>' +
-          '<button class="btn small link" data-action="zone-bulk" data-bulk="' + bulkAction + '" data-zone="' + escapeHtml(zoneKey) + '">' + bulkLabel + '</button>' +
+          (!hasBulk ? '' : '<button class="btn small link" data-action="zone-bulk" data-bulk="' + bulkAction + '" data-zone="' + escapeHtml(zoneKey) + '">' + bulkLabel + '</button>') +
           '</summary>' +
           '<div class="device-list">' + views.map(deviceRowHtml).join('') + '</div>' +
           '</details>';
@@ -2215,6 +2346,9 @@
         devicesInZone.forEach(function (d) {
           var rule = ensureDeviceRule(d.id, d.name);
           rule.excludeAll = !monitored;
+          // "Monitor zone" sets no exceptions: one tap must not override a switched-off connection
+          // for the whole zone.
+          if (!monitored) rule.monitorAlways = false;
           cleanupDeviceRule(d.id);
         });
         scheduleAutoSave(true);
@@ -2240,7 +2374,9 @@
         var query = document.getElementById('device-search').value.trim().toLowerCase();
         var isSearching = !!query;
         var sortMode = document.getElementById('device-sort').value;
+        var connectionFilter = document.getElementById('device-connection').value;
         var views = state.devices
+          .filter(function (d) { return connectionFilter === 'all' || d.connection === connectionFilter; })
           .filter(function (d) {
             return !query || d.name.toLowerCase().indexOf(query) !== -1 || (d.zone || '').toLowerCase().indexOf(query) !== -1;
           })
@@ -2287,8 +2423,11 @@
           unmonitored: 'stats.unmonitored', paused: 'stats.paused', specialRules: 'stats.specialRules',
         }[state.filterMode];
         var searchNote = document.getElementById('search-filter-note');
-        if (isSearching && filterTileLabelKey) {
-          document.getElementById('search-filter-note-text').textContent = Homey.__('devices.searchLimited', { filter: Homey.__(filterTileLabelKey) });
+        var activeFilters = [];
+        if (filterTileLabelKey) activeFilters.push(Homey.__(filterTileLabelKey));
+        if (connectionFilter !== 'all') activeFilters.push(connectionName(connectionFilter));
+        if (isSearching && activeFilters.length) {
+          document.getElementById('search-filter-note-text').textContent = Homey.__('devices.searchLimited', { filter: activeFilters.join(' + ') });
           searchNote.style.display = 'flex';
         } else {
           searchNote.style.display = 'none';
@@ -2316,37 +2455,44 @@
           }
         }
 
+        renderConnections();
+
         var grid = document.getElementById('stat-grid');
-        var total = state.devices.length;
+        // The tiles follow the connection filter, so a tile's number is what tapping it shows.
+        var inFilter = {};
+        var filterDevices = state.devices.filter(function (d) { return connectionFilter === 'all' || d.connection === connectionFilter; });
+        filterDevices.forEach(function (d) { inFilter[d.id] = true; });
+        function isShown(id) { return connectionFilter === 'all' || !!inFilter[id]; }
+        var total = filterDevices.length;
         // "Ignore not reporting" devices are left out, same as the backend's counts - must
         // mirror matchesFilter('offline').
         var offline = state.lastScan ? state.lastScan.notReporting.filter(function (nid) {
           var nr = getDeviceRule(nid);
-          return !(nr && nr.excludeFromNotReporting);
+          return isShown(nid) && !(nr && nr.excludeFromNotReporting);
         }).length : 0;
-        var unavailableTotal = state.unavailableIds.length;
-        var lowBatt = state.lastScan ? state.lastScan.lowBattery.length : 0;
+        var unavailableTotal = state.unavailableIds.filter(isShown).length;
+        var lowBatt = state.lastScan ? state.lastScan.lowBattery.filter(isShown).length : 0;
         // Must mirror matchesFilter('alarm') - active at the last scan AND still ticked.
         var alarmTotal = 0;
         if (alarmWatchOn() && state.lastScan && state.lastScan.alarm && state.lastScan.alarm.length) {
           var alarmSet = {};
           state.lastScan.alarm.forEach(function (aid) { alarmSet[aid] = true; });
           alarmTotal = state.lastScan.all.filter(function (entry) {
-            if (!alarmSet[entry.id] || !entry.alarms) return false;
+            if (!isShown(entry.id) || !alarmSet[entry.id] || !entry.alarms) return false;
             var ar = getDeviceRule(entry.id);
             var watchedIds = (ar && ar.alarmCapabilities) || [];
             return entry.alarms.some(function (a) { return watchedIds.indexOf(a.id) !== -1; });
           }).length;
         }
-        var unmonitoredTotal = state.rules.filter(function (r) { return r.matchType === 'id' && r.excludeAll; }).length;
+        var unmonitoredTotal = filterDevices.filter(function (d) { return unmonitoredReason(d, getDeviceRule(d.id)); }).length;
         // Must mirror matchesFilter('paused') (i.e. isRulePaused) exactly, same
         // "tile count and click-filter must agree" requirement as the other tiles.
-        var pausedTotal = state.rules.filter(function (r) { return r.matchType === 'id' && isRulePaused(r); }).length;
+        var pausedTotal = state.rules.filter(function (r) { return r.matchType === 'id' && isShown(r.matchValue) && isRulePaused(r); }).length;
         // Must mirror hasSpecialRules exactly (matchesFilter('specialRules') uses that
         // for the actual filtering) - this only counted 4 of its 7 fields before, which
         // undercounted relative to what clicking the tile then actually filtered to.
         var specialRulesTotal = state.rules.filter(function (r) {
-          return r.matchType === 'id' && !r.excludeAll
+          return r.matchType === 'id' && isShown(r.matchValue) && !r.excludeAll
             && (r.notReportingHours != null || r.batteryThreshold != null || r.excludeBattery || r.onlyCheckBattery
               || r.excludeFromUnavailable || r.excludeFromNotReporting || hasWatchedAlarms(r)
               || r.unavailableDelaySeconds != null || r.lowBatteryDelaySeconds != null
@@ -2708,8 +2854,8 @@
           }
 
           if (e.target.classList.contains('monitor-toggle')) {
-            var rule = ensureDeviceRule(id, e.target.dataset.name);
-            rule.excludeAll = !e.target.checked;
+            var toggled = state.devices.find(function (dv) { return dv.id === id; });
+            var rule = setDeviceMonitored(toggled || { id: id, name: e.target.dataset.name }, e.target.checked);
             // Resuming via this switch also cancels any pending pause - otherwise the
             // switch would visually snap back to "off" on the next render because the
             // pause is still active, which reads as a bug rather than two separate states.
@@ -3012,7 +3158,8 @@
           // A device that isn't currently monitored at all (toggle off / paused) or has
           // "not reporting" specifically skipped (battery-only) has no running check for
           // this threshold to even apply to - recommending one for it is meaningless.
-          if (rule && (rule.excludeAll || rule.onlyCheckBattery || rule.excludeFromNotReporting || isRulePaused(rule))) return;
+          if (unmonitoredReason(device, rule)) return;
+          if (rule && (rule.onlyCheckBattery || rule.excludeFromNotReporting || isRulePaused(rule))) return;
           var current = (rule && rule.notReportingHours != null) ? rule.notReportingHours : state.config.notReportingThresholdHours;
           if (stats.recommendedHours === current) return;
           // Dismissed THIS specific value already - not a blanket mute, so if the
@@ -3165,6 +3312,8 @@
           btn.disabled = true;
           apiCall('POST', '/settings/reset', {}).then(function (result) {
             state.config = result.config;
+            state.ignoredConnections = result.config.ignoredConnections || [];
+            state.pendingConnection = null;
             adoptRules(result.rules);
             // Reset wipes every rule, so nothing can be stale anymore - no need for a
             // round-trip to confirm that.
@@ -3242,11 +3391,38 @@
       });
       document.getElementById('btn-search-all').addEventListener('click', function () {
         state.filterMode = null;
+        document.getElementById('device-connection').value = 'all';
         renderDevices();
       });
+      document.getElementById('device-connection').addEventListener('change', renderDevices);
       document.getElementById('device-sort').addEventListener('change', renderDevices);
       document.getElementById('cfg-interval-enabled').addEventListener('change', function (e) {
         document.getElementById('row-interval-minutes').style.display = e.target.checked ? '' : 'none';
+      });
+
+      // "Monitored connections": switching one on applies right away, switching one off asks first
+      // if it would silence devices. stopPropagation: nothing to auto-save until it is applied.
+      CONNECTIONS.forEach(function (connection) {
+        document.getElementById('cfg-conn-' + connection).addEventListener('change', function (e) {
+          e.stopPropagation();
+          state.pendingConnection = null;
+          if (e.target.checked || !devicesSilencedBy(connection).length) {
+            applyConnection(connection, e.target.checked);
+          } else {
+            state.pendingConnection = connection;
+            renderConnections();
+          }
+        });
+        document.getElementById('cfg-conn-' + connection).addEventListener('input', function (e) { e.stopPropagation(); });
+      });
+      document.getElementById('btn-conn-confirm').addEventListener('click', function () {
+        var connection = state.pendingConnection;
+        state.pendingConnection = null;
+        if (connection) applyConnection(connection, false);
+      });
+      document.getElementById('btn-conn-cancel').addEventListener('click', function () {
+        state.pendingConnection = null;
+        renderConnections();
       });
 
       document.getElementById('cfg-alarm-watch').addEventListener('change', function (e) {
@@ -3445,8 +3621,12 @@
         var sentRules = JSON.stringify(state.rules);
         setSaveStatus(Homey.__('save.saving'), false);
 
+        var sentConnections = String(state.ignoredConnections);
+
         return apiCall('POST', '/config', payload).then(function (saved) {
           state.config = saved.config;
+          // Same as the rules below: a connection switched meanwhile goes out with the next save.
+          if (String(state.ignoredConnections) === sentConnections) state.ignoredConnections = saved.config.ignoredConnections || [];
           // Edited again while this save was on its way: keep those edits, they go out with
           // the queued next save as the difference to what was just sent.
           if (JSON.stringify(state.rules) === sentRules) adoptRules(saved.rules);
@@ -3536,6 +3716,7 @@
         apiCall('GET', '/rules/stale'),
       ]).then(function (results) {
         state.config = results[0].config;
+        state.ignoredConnections = results[0].config.ignoredConnections || [];
         adoptRules(results[0].rules);
         state.lastScan = results[1].lastScan;
         state.devices = results[2];

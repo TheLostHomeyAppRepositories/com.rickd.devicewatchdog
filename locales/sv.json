@@ -358,5 +358,23 @@
     "scanning": "Skannar…",
     "loadFailed": "Inläsningen misslyckades",
     "alarm": "Larm"
+  },
+  "connections": {
+    "label": "Anslutning:",
+    "zigbee": "Zigbee",
+    "zwave": "Z-Wave",
+    "matter": "Matter",
+    "title": "Övervakade anslutningar",
+    "hint": "Gäller alla enheter, även sådana du lägger till senare. Du kan ändå slå på enskilda enheter på fliken Enheter. Enheter som inte övervakas startar inte heller sina egna Flows. Enheter bakom en egen brygga (t.ex. Philips Hue) räknas som ”Övriga”.",
+    "other": "Övriga",
+    "otherLong": "Övriga (wifi, moln, Bluetooth, virtuella)",
+    "count": "(__count__)",
+    "filterAll": "Alla anslutningar",
+    "off": "Anslutningen övervakas inte (__name__)",
+    "exception": "Undantag",
+    "exceptionHint": "Påslagen separat, trots att anslutningen ”__name__” inte övervakas.",
+    "confirm": "__name__: __count__ enhet(er) övervakas inte längre.",
+    "confirmOwn": "__count__ av dem har egna inställningar: __devices__.",
+    "confirmKept": "Inställningarna sparas."
   }
 }

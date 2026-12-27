@@ -358,5 +358,23 @@
     "scanning": "Skanner…",
     "loadFailed": "Lasting mislyktes",
     "alarm": "Alarm"
+  },
+  "connections": {
+    "label": "Tilkobling:",
+    "zigbee": "Zigbee",
+    "zwave": "Z-Wave",
+    "matter": "Matter",
+    "title": "Overvåkede tilkoblinger",
+    "hint": "Gjelder alle enheter, også de du legger til senere. Du kan likevel slå på enkeltenheter på fanen Enheter. Enheter som ikke overvåkes, starter heller ikke sine egne Flows. Enheter bak en egen bro (f.eks. Philips Hue) teller som «Andre».",
+    "other": "Andre",
+    "otherLong": "Andre (wifi, sky, Bluetooth, virtuelle)",
+    "count": "(__count__)",
+    "filterAll": "Alle tilkoblinger",
+    "off": "Tilkoblingen overvåkes ikke (__name__)",
+    "exception": "Unntak",
+    "exceptionHint": "Slått på enkeltvis, selv om tilkoblingen «__name__» ikke overvåkes.",
+    "confirm": "__name__: __count__ enhet(er) overvåkes ikke lenger.",
+    "confirmOwn": "__count__ av dem har egne innstillinger: __devices__.",
+    "confirmKept": "Innstillingene beholdes."
   }
 }

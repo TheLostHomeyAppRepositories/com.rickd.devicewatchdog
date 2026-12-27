@@ -358,5 +358,23 @@
     "scanning": "Scanne…",
     "loadFailed": "Laden fehlgeschlagen",
     "alarm": "Alarm"
+  },
+  "connections": {
+    "label": "Verbindung:",
+    "zigbee": "Zigbee",
+    "zwave": "Z-Wave",
+    "matter": "Matter",
+    "title": "Überwachte Verbindungen",
+    "hint": "Gilt für alle Geräte, auch für neu hinzugefügte. Einzelne Geräte kannst du im Reiter Geräte trotzdem einschalten. Nicht überwachte Geräte lösen auch ihre eigenen Flows nicht aus. Geräte hinter einer eigenen Bridge (z. B. Philips Hue) zählen zu „Übrige“.",
+    "other": "Übrige",
+    "otherLong": "Übrige (WLAN, Cloud, Bluetooth, virtuell)",
+    "count": "(__count__)",
+    "filterAll": "Alle Verbindungen",
+    "off": "Verbindung nicht überwacht (__name__)",
+    "exception": "Ausnahme",
+    "exceptionHint": "Einzeln eingeschaltet, obwohl die Verbindung „__name__“ nicht überwacht wird.",
+    "confirm": "__name__: __count__ Gerät(e) werden nicht mehr überwacht.",
+    "confirmOwn": "Davon __count__ mit eigenen Einstellungen: __devices__.",
+    "confirmKept": "Die Einstellungen bleiben gespeichert."
   }
 }

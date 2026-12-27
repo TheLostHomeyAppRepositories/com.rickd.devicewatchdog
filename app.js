@@ -236,6 +236,8 @@ class DeviceWatchdogApp extends Homey.App {
     // deviceId -> current name, kept from realtime updates/scans/priming: the virtual device shows
     // the name of the latest problem device, and the scan snapshot (lastScan) holds ids only.
     this._deviceNames = new Map();
+    // deviceId -> connection (scanner.deviceConnection), for the checks that only have an id.
+    this._deviceConnections = new Map();
     this._intervalTimer = null;
     this._startupGraceTimer = null;
     this._globalPauseTimer = null;
@@ -610,6 +612,7 @@ class DeviceWatchdogApp extends Homey.App {
       const isAvailable = device.available !== false;
       this._availabilityMap.set(device.id, isAvailable);
       if (device.name) this._deviceNames.set(device.id, device.name);
+      this._deviceConnections.set(device.id, scanner.deviceConnection(device));
       if (!isAvailable) {
         // Already down at startup - route through the same grace period a live
         // transition would get, so a Homey/app restart doesn't instantly count devices
@@ -655,6 +658,10 @@ class DeviceWatchdogApp extends Homey.App {
     const isAvailable = device.available !== false;
     this._availabilityMap.set(device.id, isAvailable);
     if (device.name) this._deviceNames.set(device.id, device.name);
+    // A partial live update without flags must not turn a Zigbee device into "other".
+    if (Array.isArray(device.flags) || !this._deviceConnections.has(device.id)) {
+      this._deviceConnections.set(device.id, scanner.deviceConnection(device));
+    }
 
     if (wasAvailable === true && isAvailable === false) {
       this._unavailableStartedAt.set(device.id, Date.now());
@@ -859,17 +866,22 @@ class DeviceWatchdogApp extends Homey.App {
     this.homey.settings.set(SETTINGS_KEY_PROBLEM_SINCE, this.problemSince);
   }
 
-  // excludeAll ("monitored" off) or an active seasonal pause - the conditions that
+  // Switched off by hand, or its connection is switched off - see scanner.unmonitoredReason.
+  _isUnmonitored(deviceId, rule) {
+    return !!scanner.unmonitoredReason(rule, this._deviceConnections.get(deviceId), this.config);
+  }
+
+  // Not monitored at all or an active seasonal pause - the conditions that
   // should silence a device absolutely everywhere, including its own opt-in per-device
   // trigger/condition. Used on its own (not via _isExcludedFromUnavailable) wherever
   // explicit per-device Flow usage should still work under the narrower "Ignore
   // unavailable" toggle.
   _isMonitored(deviceId) {
     const { rule } = scanner.findRuleIndexed({ id: deviceId }, this._ruleIndex);
-    return !rule?.excludeAll && !scanner.isRulePaused(rule, this._timeZone()) && !this.isGloballyPaused();
+    return !this._isUnmonitored(deviceId, rule) && !scanner.isRulePaused(rule, this._timeZone()) && !this.isGloballyPaused();
   }
 
-  // A device with monitoring off entirely (excludeAll) or currently paused should stay
+  // A device with monitoring off entirely (by hand or by connection) or currently paused should stay
   // silent everywhere, not just for battery/reporting - not supposed to trip the
   // watchdog's "unavailable" count either. excludeFromUnavailable is the narrower opt-in
   // for "keep monitoring battery/reporting, just not unavailable" - used for the
@@ -877,7 +889,7 @@ class DeviceWatchdogApp extends Homey.App {
   // Flow usage (see _isMonitored).
   _isExcludedFromUnavailable(deviceId) {
     const { rule } = scanner.findRuleIndexed({ id: deviceId }, this._ruleIndex);
-    return !!rule?.excludeAll || !!rule?.excludeFromUnavailable || scanner.isRulePaused(rule, this._timeZone())
+    return this._isUnmonitored(deviceId, rule) || !!rule?.excludeFromUnavailable || scanner.isRulePaused(rule, this._timeZone())
       || this.isGloballyPaused();
   }
 
@@ -1440,6 +1452,7 @@ class DeviceWatchdogApp extends Homey.App {
   async saveConfig({ config, rules, rulePatch } = {}) {
     const alarmWatchBefore = !!this.config.alarmWatchEnabled;
     const intervalBefore = this._effectiveScanInterval();
+    const connectionsBefore = String(this.config.ignoredConnections || []);
     if (config && typeof config === 'object') {
       this.config = {
         ...DEFAULT_CONFIG,
@@ -1464,6 +1477,10 @@ class DeviceWatchdogApp extends Homey.App {
         recommendationBasis: basisOrDefault(
           config.recommendationBasis, DEFAULT_CONFIG.recommendationBasis,
         ),
+        // Left out = unchanged, so a caller that doesn't know the setting can't reset it.
+        ignoredConnections: config.ignoredConnections === undefined
+          ? (this.config.ignoredConnections || [])
+          : scanner.CONNECTIONS.filter((c) => Array.isArray(config.ignoredConnections) && config.ignoredConnections.includes(c)),
         // Only the pause/resume actions change this, never a Settings save.
         globalPausedUntilMs: this.config.globalPausedUntilMs ?? null,
       };
@@ -1476,7 +1493,9 @@ class DeviceWatchdogApp extends Homey.App {
     if (newRules) {
       this._setRules(newRules.map(rulesLib.sanitizeRule));
       this.homey.settings.set(SETTINGS_KEY_RULES, this.rules);
+    }
 
+    if (newRules || String(this.config.ignoredConnections || []) !== connectionsBefore) {
       // A rule change can flip a device's exclusion status (pause, "Ignore unavailable",
       // monitoring toggle) without its actual availability changing at all - e.g. pausing
       // a device that's genuinely, still offline. _confirmedUnavailable itself is only
@@ -1679,6 +1698,7 @@ class DeviceWatchdogApp extends Homey.App {
           zone: device.zone ? (zoneMap[device.zone] || null) : null,
           zoneOrder: device.zone && zoneOrderMap[device.zone] !== undefined ? zoneOrderMap[device.zone] : Number.MAX_SAFE_INTEGER,
           class: device.class || null,
+          connection: scanner.deviceConnection(device),
           available: device.available !== false,
           testCapability,
           hasBattery: BATTERY_CAPABILITIES.some((id) => (device.capabilities || []).includes(id)),
@@ -2027,6 +2047,9 @@ class DeviceWatchdogApp extends Homey.App {
     }
     for (const id of Array.from(this._deviceNames.keys())) {
       if (!(id in devices)) this._deviceNames.delete(id);
+    }
+    for (const id of Array.from(this._deviceConnections.keys())) {
+      if (!(id in devices)) this._deviceConnections.delete(id);
     }
     if (unavailablePruned) {
       this._persistProblemSince();

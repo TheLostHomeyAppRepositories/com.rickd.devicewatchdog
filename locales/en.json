@@ -358,5 +358,23 @@
     "scanning": "Scanning…",
     "loadFailed": "Loading failed",
     "alarm": "Alarm"
+  },
+  "connections": {
+    "label": "Connection:",
+    "zigbee": "Zigbee",
+    "zwave": "Z-Wave",
+    "matter": "Matter",
+    "title": "Monitored connections",
+    "hint": "Applies to all devices, including ones you add later. You can still switch on single devices on the Devices tab. Devices that are not monitored don't trigger their own Flows either. Devices behind their own bridge (e.g. Philips Hue) count as “Other”.",
+    "other": "Other",
+    "otherLong": "Other (Wi-Fi, cloud, Bluetooth, virtual)",
+    "count": "(__count__)",
+    "filterAll": "All connections",
+    "off": "Connection not monitored (__name__)",
+    "exception": "Exception",
+    "exceptionHint": "Switched on individually, although the connection “__name__” is not monitored.",
+    "confirm": "__name__: __count__ device(s) will no longer be monitored.",
+    "confirmOwn": "__count__ of them have their own settings: __devices__.",
+    "confirmKept": "The settings are kept."
   }
 }

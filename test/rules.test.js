@@ -22,6 +22,7 @@ describe('sanitizeRule', () => {
     excludeBattery: true,
     onlyCheckBattery: true,
     excludeAll: true,
+    monitorAlways: true,
     excludeFromUnavailable: true,
     excludeFromNotReporting: true,
     alarmCapabilities: ['alarm_water'],

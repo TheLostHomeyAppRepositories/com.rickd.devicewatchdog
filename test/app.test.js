@@ -87,6 +87,7 @@ function makeApp(configOverrides = {}) {
   app._zoneMap = {};
   app._availabilityMap = new Map();
   app._deviceNames = new Map();
+  app._deviceConnections = new Map();
   app._confirmedUnavailable = new Set();
   app._pendingUnavailableTimers = new Map();
   app._unavailableBatch = new Set();
