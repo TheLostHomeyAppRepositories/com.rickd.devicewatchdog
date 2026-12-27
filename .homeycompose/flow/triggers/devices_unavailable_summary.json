@@ -33,6 +33,12 @@
       "type": "string",
       "title": { "en": "Devices", "de": "Geräte", "sv": "Enheter", "nl": "Apparaten", "no": "Enheter" },
       "example": { "en": "Front door lock, Garden sensor", "de": "Haustürschloss, Garten Sensor", "sv": "Ytterdörrslås, Trädgårdssensor", "nl": "Voordeurslot, Tuinsensor", "no": "Inngangsdørlås, Hagesensor" }
+    },
+    {
+      "name": "all_devices",
+      "type": "string",
+      "title": { "en": "All unavailable devices", "de": "Alle nicht erreichbaren Geräte", "sv": "Alla otillgängliga enheter", "nl": "Alle niet-beschikbare apparaten", "no": "Alle utilgjengelige enheter" },
+      "example": { "en": "Front door lock, Garden sensor, Heat pump", "de": "Garten Sensor, Haustürschloss, Wärmepumpe", "sv": "Trädgårdssensor, Värmepump, Ytterdörrslås", "nl": "Tuinsensor, Voordeurslot, Warmtepomp", "no": "Hagesensor, Inngangsdørlås, Varmepumpe" }
     }
   ]
 }

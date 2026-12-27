@@ -70,16 +70,22 @@ async function startApp({ devices, config = {}, rules = [] }) {
     apps: { getApps: async () => ({}) },
   };
   const conditions = {};
+  const actions = {};
+  const tokensFired = [];
   const card = (kind) => (cardId) => {
     const c = {
       registerRunListener: (fn) => {
         if (kind === 'condition') conditions[cardId] = fn;
+        if (kind === 'action') actions[cardId] = fn;
         return c;
       },
       registerArgumentAutocompleteListener: () => c,
       on: () => c,
       getArgumentValues: async () => [],
-      trigger: async (tokens, state) => fired.push(`${cardId}:${state ? state.deviceId : tokens.count}`),
+      trigger: async (tokens, state) => {
+        tokensFired.push({ cardId, ...tokens });
+        fired.push(`${cardId}:${state ? state.deviceId : tokens.count}`);
+      },
     };
     return c;
   };
@@ -121,7 +127,7 @@ async function startApp({ devices, config = {}, rules = [] }) {
     listeners.forEach((fn) => fn(devices[id]));
   };
   return {
-    app, settings, fired, counts, conditions, setAvailable,
+    app, settings, fired, counts, conditions, setAvailable, actions, tokensFired,
   };
 }
 
@@ -277,6 +283,65 @@ describe('in the running app', () => {
     assert.deepEqual(byId, {
       zb: 'zigbee', zw: 'zwave', mt: 'matter', wifi: 'other', hand: 'other',
     });
+  });
+});
+
+describe('Flow: which devices have a problem right now', () => {
+  const get = (ctx, problem) => ctx.actions.get_problem_devices({ problem });
+
+  test('lists every kind, leaves out unmonitored, paused and ignored devices', async () => {
+    const devices = {
+      b: makeDevice('b', 'zigbee', { name: 'Beta' }),
+      a: makeDevice('a', 'zigbee', { name: 'Alpha' }),
+      off: makeDevice('off', 'zigbee'),
+      wifi: makeDevice('wifi', 'other'),
+      flaky: makeDevice('flaky', 'zwave', { name: 'Flaky' }),
+    };
+    const ctx = await startApp({
+      devices,
+      config: { ignoredConnections: ['other'], alarmWatchEnabled: true },
+      rules: [rule('off', { excludeAll: true }), rule('flaky', { excludeFromUnavailable: true, excludeFromNotReporting: true }), rule('a', { alarmCapabilities: ['alarm_water'] })],
+    });
+    Object.keys(devices).forEach((id) => ctx.setAvailable(id, false));
+    await ctx.app.runScan();
+    assert.deepEqual(await get(ctx, 'unavailable'), { count: 2, devices: 'Alpha, Beta' });
+    assert.deepEqual(await get(ctx, 'notReporting'), { count: 2, devices: 'Alpha, Beta' });
+    assert.deepEqual(await get(ctx, 'lowBattery'), { count: 3, devices: 'Alpha, Beta, Flaky' });
+    assert.deepEqual(await get(ctx, 'alarm'), { count: 1, devices: 'Alpha' });
+    const any = await get(ctx, 'any');
+    assert.deepEqual(any, { count: 3, devices: 'Alpha, Beta, Flaky' });
+    assert.equal(any.count, ctx.counts.problemCount, 'same as the virtual device');
+
+    await ctx.app.pauseDevice('a', '2099-01-01');
+    for (const kind of ['unavailable', 'notReporting', 'alarm']) assert.ok(!(await get(ctx, kind)).devices.includes('Alpha'), kind);
+  });
+
+  test('nothing wrong gives 0 and "-", an unknown kind is an error', async () => {
+    const ctx = await startApp({ devices: {} });
+    for (const kind of ['any', 'unavailable', 'notReporting', 'lowBattery', 'alarm']) {
+      assert.deepEqual(await get(ctx, kind), { count: 0, devices: '-' });
+    }
+    await assert.rejects(get(ctx, 'nonsense'));
+  });
+
+  test('the list is complete, also with more than ten devices', async () => {
+    const devices = Object.fromEntries(Array.from({ length: 25 }, (_, i) => [`d${i}`, makeDevice(`d${i}`, 'zigbee', { available: false })]));
+    const ctx = await startApp({ devices });
+    const result = await get(ctx, 'unavailable');
+    assert.equal(result.count, 25);
+    assert.equal(result.devices.split(', ').length, 25);
+  });
+
+  test('the "newly unavailable" card also names the devices that were already down', async () => {
+    const ctx = await startApp({
+      devices: { old: makeDevice('old', 'zigbee', { name: 'Old', available: false }), fresh: makeDevice('fresh', 'zigbee', { name: 'Fresh' }) },
+    });
+    ctx.setAvailable('fresh', false);
+    // eslint-disable-next-line homey-app/global-timers
+    await new Promise((resolve) => setTimeout(resolve, 3200));
+    const fired = ctx.tokensFired.filter((t) => t.cardId === 'devices_unavailable_summary').pop();
+    assert.equal(fired.devices, 'Fresh');
+    assert.equal(fired.all_devices, 'Fresh, Old');
   });
 });
 

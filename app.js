@@ -364,6 +364,12 @@ class DeviceWatchdogApp extends Homey.App {
       return true;
     });
 
+    this.homey.flow.getActionCard('get_problem_devices')
+      .registerRunListener(async (args) => {
+        const ids = this._currentProblemIds(args.problem);
+        return { count: ids.length, devices: this._allNames(ids) };
+      });
+
     this._triggerNotReporting = this.homey.flow.getTriggerCard('device_not_reporting')
       .registerRunListener(this._deviceArgMatches)
       .registerArgumentAutocompleteListener('target_device', this._deviceAutocomplete.bind(this));
@@ -997,6 +1003,30 @@ class DeviceWatchdogApp extends Homey.App {
     return problems;
   }
 
+  // Every device that has this kind of problem right now, however long already - for the
+  // "Get devices with a problem" action. Same sources as the counts and the "any device" conditions.
+  _currentProblemIds(kind) {
+    const lists = {
+      any: () => Array.from(this._problemDevices().keys()),
+      unavailable: () => this.getUnavailableStatus().ids,
+      notReporting: () => this._countedNotReportingIds(),
+      lowBattery: () => this.lastScan?.lowBattery || [],
+      alarm: () => this._alarmIds(),
+    };
+    if (!lists[kind]) throw new Error(`Unknown problem: ${kind}`);
+    // The scan lists are as old as the last scan - a device paused or switched off since then is out.
+    return lists[kind]().filter((id) => this._isMonitored(id));
+  }
+
+  // All names, not shortened like formatNameList: here the complete list is what was asked for.
+  _allNames(ids) {
+    const scanned = new Map((this.lastScan?.all || []).map((d) => [d.id, d.name]));
+    return ids
+      .map((id) => this._deviceNames.get(id) || scanned.get(id) || id)
+      .sort((a, b) => a.localeCompare(b))
+      .join(', ') || '-';
+  }
+
   // "Latest problem device" on the virtual device: of the devices counted in the total, the one whose
   // problem started most recently (ties: alphabetical). null = nothing is wrong right now.
   // undefined = there are problems but no name is known yet (right after an app start, before the
@@ -1031,7 +1061,12 @@ class DeviceWatchdogApp extends Homey.App {
       const devicesList = formatNameList(names, this.homey);
 
       this._triggerUnavailableSummary
-        ?.trigger({ count: names.length, devices: devicesList })
+        ?.trigger({
+          count: names.length,
+          devices: devicesList,
+          // Everything unavailable at this moment, not just what this batch added.
+          all_devices: this._allNames(this._currentProblemIds('unavailable')),
+        })
         .catch((err) => this.error('Trigger devices_unavailable_summary fehlgeschlagen:', err));
 
       this._notifyTimeline(this.homey.__('backend.timelineUnavailable', { count: names.length, devices: devicesList }), 'unavailable');

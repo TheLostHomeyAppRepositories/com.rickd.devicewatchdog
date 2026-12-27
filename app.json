@@ -1,7 +1,7 @@
 {
   "_comment": "This file is generated. Please edit .homeycompose/app.json instead.",
   "id": "com.rickd.devicewatchdog",
-  "version": "1.9.68",
+  "version": "1.9.69",
   "compatibility": ">=12.4.0",
   "sdk": 3,
   "runtime": "nodejs",
@@ -1195,6 +1195,24 @@
               "nl": "Voordeurslot, Tuinsensor",
               "no": "Inngangsdørlås, Hagesensor"
             }
+          },
+          {
+            "name": "all_devices",
+            "type": "string",
+            "title": {
+              "en": "All unavailable devices",
+              "de": "Alle nicht erreichbaren Geräte",
+              "sv": "Alla otillgängliga enheter",
+              "nl": "Alle niet-beschikbare apparaten",
+              "no": "Alle utilgjengelige enheter"
+            },
+            "example": {
+              "en": "Front door lock, Garden sensor, Heat pump",
+              "de": "Garten Sensor, Haustürschloss, Wärmepumpe",
+              "sv": "Trädgårdssensor, Värmepump, Ytterdörrslås",
+              "nl": "Tuinsensor, Voordeurslot, Warmtepomp",
+              "no": "Hagesensor, Inngangsdørlås, Varmepumpe"
+            }
           }
         ]
       },
@@ -1758,6 +1776,120 @@
       }
     ],
     "actions": [
+      {
+        "id": "get_problem_devices",
+        "title": {
+          "en": "Get devices with a problem",
+          "de": "Geräte mit Problem abrufen",
+          "sv": "Hämta enheter med problem",
+          "nl": "Apparaten met een probleem ophalen",
+          "no": "Hent enheter med problem"
+        },
+        "titleFormatted": {
+          "en": "Get devices: [[problem]]",
+          "de": "Geräte abrufen: [[problem]]",
+          "sv": "Hämta enheter: [[problem]]",
+          "nl": "Apparaten ophalen: [[problem]]",
+          "no": "Hent enheter: [[problem]]"
+        },
+        "hint": {
+          "en": "Returns the number and the names of all devices that have this problem right now, including those that have had it for longer - e.g. for a daily message. The list is \"-\" when there are none. \"Any problem\" lists the same devices as \"Devices with a problem\" on the virtual device. Not reporting, low battery and alarms are as of the last scan.",
+          "de": "Liefert Anzahl und Namen aller Geräte, die dieses Problem gerade haben, auch wenn es schon länger besteht - z.B. für eine tägliche Meldung. Gibt es keine, ist die Liste \"-\". \"Irgendein Problem\" enthält dieselben Geräte wie \"Geräte mit Problem\" am virtuellen Gerät. Meldet sich nicht, Batterie und Alarme entsprechen dem letzten Scan.",
+          "sv": "Returnerar antal och namn för alla enheter som har problemet just nu, även de som har haft det längre - t.ex. för ett dagligt meddelande. Listan är \"-\" när det inte finns några. \"Något problem\" ger samma enheter som \"Enheter med problem\" på den virtuella enheten. Rapporterar inte, lågt batteri och larm gäller den senaste skanningen.",
+          "nl": "Geeft het aantal en de namen van alle apparaten die dit probleem nu hebben, ook als het al langer bestaat - bijv. voor een dagelijks bericht. De lijst is \"-\" als er geen zijn. \"Elk probleem\" geeft dezelfde apparaten als \"Apparaten met een probleem\" op het virtuele apparaat. Rapporteert niet, lage batterij en alarmen zijn van de laatste scan.",
+          "no": "Returnerer antall og navn på alle enheter som har problemet akkurat nå, også de som har hatt det lenger - f.eks. for en daglig melding. Listen er \"-\" når det ikke er noen. \"Et hvilket som helst problem\" gir de samme enhetene som \"Enheter med problem\" på den virtuelle enheten. Rapporterer ikke, lavt batteri og alarmer gjelder siste skanning."
+        },
+        "args": [
+          {
+            "name": "problem",
+            "type": "dropdown",
+            "values": [
+              {
+                "id": "any",
+                "label": {
+                  "en": "any problem",
+                  "de": "irgendein Problem",
+                  "sv": "något problem",
+                  "nl": "elk probleem",
+                  "no": "et hvilket som helst problem"
+                }
+              },
+              {
+                "id": "unavailable",
+                "label": {
+                  "en": "unavailable",
+                  "de": "nicht erreichbar",
+                  "sv": "otillgänglig",
+                  "nl": "niet beschikbaar",
+                  "no": "utilgjengelig"
+                }
+              },
+              {
+                "id": "notReporting",
+                "label": {
+                  "en": "not reporting",
+                  "de": "meldet sich nicht",
+                  "sv": "rapporterar inte",
+                  "nl": "rapporteert niet",
+                  "no": "rapporterer ikke"
+                }
+              },
+              {
+                "id": "lowBattery",
+                "label": {
+                  "en": "low battery",
+                  "de": "Batterie niedrig",
+                  "sv": "lågt batteri",
+                  "nl": "lage batterij",
+                  "no": "lavt batteri"
+                }
+              },
+              {
+                "id": "alarm",
+                "label": {
+                  "en": "active alarm",
+                  "de": "Alarm aktiv",
+                  "sv": "aktivt larm",
+                  "nl": "actief alarm",
+                  "no": "aktiv alarm"
+                }
+              }
+            ]
+          }
+        ],
+        "tokens": [
+          {
+            "name": "count",
+            "type": "number",
+            "title": {
+              "en": "Count",
+              "de": "Anzahl",
+              "sv": "Antal",
+              "nl": "Aantal",
+              "no": "Antall"
+            },
+            "example": 2
+          },
+          {
+            "name": "devices",
+            "type": "string",
+            "title": {
+              "en": "Devices",
+              "de": "Geräte",
+              "sv": "Enheter",
+              "nl": "Apparaten",
+              "no": "Enheter"
+            },
+            "example": {
+              "en": "Front door lock, Garden sensor",
+              "de": "Haustürschloss, Garten Sensor",
+              "sv": "Ytterdörrslås, Trädgårdssensor",
+              "nl": "Voordeurslot, Tuinsensor",
+              "no": "Inngangsdørlås, Hagesensor"
+            }
+          }
+        ]
+      },
       {
         "id": "pause_all_for",
         "title": {
